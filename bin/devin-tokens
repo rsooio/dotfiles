@@ -1,0 +1,15 @@
+#!/bin/bash
+
+if [[ $1 == "--help" || $1 == "-h" ]]; then
+    echo "Usage: devin-tokens"
+    echo "Prints a TSV of all tokens used in Devin transcripts."
+    echo "Columns: timestamp, prompt_tokens, completion_tokens, cached_tokens, model, session_id"
+    exit 0
+fi
+
+jq -r '
+    .session_id as $sid
+    | .steps[] | select(.metrics)
+    | [.timestamp, (.metrics.prompt_tokens//0) - (.metrics.cached_tokens//0), .metrics.completion_tokens//0, .metrics.cached_tokens//0, .model_name, $sid]
+    | @tsv
+' ~/.local/share/devin/cli/transcripts/*
